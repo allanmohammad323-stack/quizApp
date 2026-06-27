@@ -1,3 +1,5 @@
+"use strict";
+
 const questionList = [
     {
         question: "What is the capital of France?",
@@ -47,7 +49,7 @@ Array.from(answersElement).forEach(element => {
                 otherElement.classList.remove("selected");
             }
         });
-        selected = element.id;
+        selected = parseInt(element.id, 10);
     });
 });
 
@@ -77,7 +79,6 @@ nextButton.addEventListener("click", () => {
     selected = -1;  
     Array.from(answersElement).forEach(e => e.classList.remove("selected"));
     messageElement.style.visibility = "visible";
-    console.log(selectedAnswers);
 });
 
 previousButton.addEventListener("click", () => {
@@ -95,7 +96,6 @@ previousButton.addEventListener("click", () => {
         answersElement[selected].classList.add("selected");
     }
     messageElement.style.visibility = "visible";
-    console.log(selectedAnswers);
 });
 
 window.onload = () => {
