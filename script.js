@@ -32,17 +32,33 @@ const questionList = [
 ];
 
 const questionElement = document.getElementById("question"),
-answersElement = document.getElementsByClassName("answer"),
+answerButtons = Array.from(document.getElementsByClassName("answer")),
 nextButton = document.getElementById("next"),
 previousButton = document.getElementById("previous"),
 messageElement = document.getElementById("message");
-let selectedAnswers = [], selected = -1,index=0;
+let selectedAnswers = [], selected = -1, index = 0;
 
-Array.from(answersElement).forEach(element => {
+function renderQuestion(qi) {
+    questionElement.textContent = questionList[qi].question;
+    answerButtons.forEach((element, i) => {
+        element.textContent = questionList[qi].answers[i];
+    });
+}
+
+function clearSelection() {
+    answerButtons.forEach(e => e.classList.remove("selected"));
+}
+
+function showMessage(text) {
+    messageElement.textContent = text;
+    document.body.appendChild(messageElement);
+    messageElement.style.visibility = "visible";
+}
+
+answerButtons.forEach(element => {
     element.addEventListener("click", () => {
         element.classList.add("selected");
-        //remove selected class from all other answers
-        Array.from(answersElement).forEach(otherElement => {
+        answerButtons.forEach(otherElement => {
             if (otherElement !== element) {
                 otherElement.classList.remove("selected");
             }
@@ -51,32 +67,20 @@ Array.from(answersElement).forEach(element => {
     });
 });
 
-
 nextButton.addEventListener("click", () => {
-    
     if (index >= questionList.length) {
-        messageElement.textContent = "Quiz completed!"; 
-        document.body.appendChild(messageElement);
-        messageElement.style.visibility = "visible";
+        showMessage("Quiz completed!");
         return;
     }
     if (selected === -1) {
-        document.body.appendChild(messageElement);
-        messageElement.style.visibility = "visible";
-        messageElement.textContent = "Please select an answer";
+        showMessage("Please select an answer");
         return;
     }
     selectedAnswers.push(selected);
-    questionElement.textContent = questionList[index].question;
-    Array.from(answersElement).forEach((element, i) => {
-        element.textContent = questionList[index].answers[i];
-        
-    });
-    
+    renderQuestion(index);
     index++;
-    selected = -1;  
-    Array.from(answersElement).forEach(e => e.classList.remove("selected"));
-    messageElement.style.visibility = "visible";
+    selected = -1;
+    clearSelection();
     console.log(selectedAnswers);
 });
 
@@ -85,25 +89,15 @@ previousButton.addEventListener("click", () => {
         return;
     }
     index--;
-    questionElement.textContent = questionList[index].question;
-    Array.from(answersElement).forEach((element, i) => {
-        element.textContent = questionList[index].answers[i];
-    });
+    renderQuestion(index);
     selected = selectedAnswers.pop();
-    Array.from(answersElement).forEach(e => e.classList.remove("selected"));
+    clearSelection();
     if (selected !== -1) {
-        answersElement[selected].classList.add("selected");
+        answerButtons[selected].classList.add("selected");
     }
-    messageElement.style.visibility = "visible";
     console.log(selectedAnswers);
 });
 
 window.onload = () => {
-    questionElement.textContent = questionList[0].question;
-    Array.from(answersElement).forEach((element, i) => {
-        element.textContent = questionList[0].answers[i];
-    });
+    renderQuestion(0);
 };
-
-
-
