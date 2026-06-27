@@ -1,109 +1,81 @@
-const questionList = [
-    {
-        question: "What is the capital of France?",
-        answers: [
-            "Paris",
-            "London",
-            "Berlin",
-            "Madrid"
-        ],
-        correct: 0
-    },
-    {
-        question: "What is the capital of Germany?",
-        answers: [
-            "Paris",
-            "London",
-            "Berlin",
-            "Madrid"
-        ],
-        correct: 2
-    },
-    {
-        question: "What is the capital of Spain?",
-        answers: [
-            "Paris",
-            "London",
-            "Berlin",
-            "Madrid"
-        ],
-        correct: 3
-    }
-];
+// In a Node.js/test environment, quizLogic is required via module.exports.
+// In the browser, quizLogic.js is loaded via a <script> tag before this file,
+// making its globals (questionList, createQuizState, etc.) available directly.
+
+const _quiz = (typeof require !== "undefined")
+    ? require("./quizLogic")
+    : { questionList, createQuizState, getCurrentQuestion, selectAnswer, goNext, goPrevious, calculateScore, getProgress, isQuizComplete };
 
 const questionElement = document.getElementById("question"),
 answersElement = document.getElementsByClassName("answer"),
 nextButton = document.getElementById("next"),
 previousButton = document.getElementById("previous"),
 messageElement = document.getElementById("message");
-let selectedAnswers = [], selected = -1,index=0;
+
+const state = _quiz.createQuizState();
 
 Array.from(answersElement).forEach(element => {
     element.addEventListener("click", () => {
         element.classList.add("selected");
-        //remove selected class from all other answers
         Array.from(answersElement).forEach(otherElement => {
             if (otherElement !== element) {
                 otherElement.classList.remove("selected");
             }
         });
-        selected = element.id;
+        _quiz.selectAnswer(state, element.id);
     });
 });
 
-
 nextButton.addEventListener("click", () => {
-    
-    if (index >= questionList.length) {
-        messageElement.textContent = "Quiz completed!"; 
+    const result = _quiz.goNext(state, _quiz.questionList);
+
+    if (result.action === "completed") {
+        messageElement.textContent = result.message;
         document.body.appendChild(messageElement);
         messageElement.style.visibility = "visible";
         return;
     }
-    if (selected === -1) {
+    if (result.action === "error") {
         document.body.appendChild(messageElement);
         messageElement.style.visibility = "visible";
-        messageElement.textContent = "Please select an answer";
+        messageElement.textContent = result.message;
         return;
     }
-    selectedAnswers.push(selected);
-    questionElement.textContent = questionList[index].question;
+
+    questionElement.textContent = result.question.question;
     Array.from(answersElement).forEach((element, i) => {
-        element.textContent = questionList[index].answers[i];
-        
+        element.textContent = result.question.answers[i];
     });
-    
-    index++;
-    selected = -1;  
     Array.from(answersElement).forEach(e => e.classList.remove("selected"));
     messageElement.style.visibility = "visible";
-    console.log(selectedAnswers);
+    console.log(state.selectedAnswers);
 });
 
 previousButton.addEventListener("click", () => {
-    if (index === 0) {
+    const result = _quiz.goPrevious(state, _quiz.questionList);
+
+    if (result.action === "none") {
         return;
     }
-    index--;
-    questionElement.textContent = questionList[index].question;
+
+    questionElement.textContent = result.question.question;
     Array.from(answersElement).forEach((element, i) => {
-        element.textContent = questionList[index].answers[i];
+        element.textContent = result.question.answers[i];
     });
-    selected = selectedAnswers.pop();
     Array.from(answersElement).forEach(e => e.classList.remove("selected"));
-    if (selected !== -1) {
-        answersElement[selected].classList.add("selected");
+    if (result.selected !== -1) {
+        answersElement[result.selected].classList.add("selected");
     }
     messageElement.style.visibility = "visible";
-    console.log(selectedAnswers);
+    console.log(state.selectedAnswers);
 });
 
 window.onload = () => {
-    questionElement.textContent = questionList[0].question;
-    Array.from(answersElement).forEach((element, i) => {
-        element.textContent = questionList[0].answers[i];
-    });
+    const firstQuestion = _quiz.getCurrentQuestion(state, _quiz.questionList);
+    if (firstQuestion) {
+        questionElement.textContent = firstQuestion.question;
+        Array.from(answersElement).forEach((element, i) => {
+            element.textContent = firstQuestion.answers[i];
+        });
+    }
 };
-
-
-
